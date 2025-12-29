@@ -15,7 +15,7 @@ pub fn run(svg_dir: &str) -> io::Result<String> {
         let entry = entry?;
         let path = entry.path();
 
-        if path.extension().map_or(false, |ext| ext == "svg") {
+        if path.extension().is_some_and(|ext| ext == "svg") {
             let content = fs::read_to_string(&path)?;
             for cap in hex_regex.captures_iter(&content) {
                 colors.insert(cap[0].to_string());

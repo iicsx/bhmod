@@ -22,11 +22,11 @@ pub fn command(cmd: &str, args: Vec<&str>) -> Result<Output, ()> {
 }
 
 pub fn get_ffdec_exec() -> Option<String> {
-    let names = vec!["ffdec-cli.exe", "ffdec.bat", "ffdec.sh", "ffdec"]; // 2 windows commands, osx, linux
+    let names = ["ffdec-cli.exe", "ffdec.bat", "ffdec.sh", "ffdec"]; // 2 windows commands, osx, linux
 
     let mut output: Option<String> = None;
     let mut i = 0;
-    while output == None && i < names.len() {
+    while output.is_none() && i < names.len() {
         let base_command = match cfg!(target_os = "windows") {
             true => "where",
             false => "which",
@@ -40,7 +40,7 @@ pub fn get_ffdec_exec() -> Option<String> {
 
         let out = out.unwrap();
 
-        if out.stderr.len() == 0 {
+        if out.stderr.is_empty() {
             output = Some(names[i].to_string());
         }
 

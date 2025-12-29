@@ -17,7 +17,7 @@ pub fn run(file: &str, bh_dir: &str) -> io::Result<()> {
             .expect("failed to execute process")
     };
 
-    if output.stderr.len() > 0 {
+    if output.stderr.is_empty() {
         return Err(io::ErrorKind::BrokenPipe.into());
     }
 

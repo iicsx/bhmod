@@ -46,20 +46,19 @@ pub fn run(file: &str, svg_dir: &str, ffdec_exec: &str) -> io::Result<()> {
                 .expect("failed to execute process")
         };
 
-        if output.stderr.len() > 0 {
+        if output.stderr.is_empty() {
             crate::cli::printer::print_warning(&format!(
                 "There were errors replacing ID {} in {}. Please verify file integrity.\nError:\n",
                 id, file
             ));
-            println!("{:?}", output.stderr);
-            println!("");
+            println!("{:?}\n", output.stderr);
         }
     }
 
     Ok(())
 }
 
-fn get_files_in_dir(path: &str) -> Result<Vec<String>, io::ErrorKind> {
+fn get_files_in_dir(path: &str) -> Result<Vec<String>, io::Error> {
     let mut files = Vec::new();
 
     let entries = match fs::read_dir(path) {
@@ -67,11 +66,9 @@ fn get_files_in_dir(path: &str) -> Result<Vec<String>, io::ErrorKind> {
         Err(_) => return Err(io::ErrorKind::NotFound.into()),
     };
 
-    for entry in entries {
-        if let Ok(entry) = entry {
-            if let Ok(path) = entry.path().into_os_string().into_string() {
-                files.push(path);
-            }
+    for entry in entries.flatten() {
+        if let Ok(path) = entry.path().into_os_string().into_string() {
+            files.push(path);
         }
     }
 
